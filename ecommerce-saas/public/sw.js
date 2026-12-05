@@ -1,6 +1,6 @@
 // Atelier Zacatecas - Service Worker PWA Ultrarrápido con Resiliencia Offline
 // Versión 3.1.0: Precachea la página principal y soporta Render spin-up con timeout fallback
-const CACHE_NAME = 'atelier-zacatecas-v3.1.0';
+const CACHE_NAME = 'atelier-zacatecas-v3.1.1';
 
 // Recursos estáticos iniciales para funcionamiento offline
 const STATIC_ASSETS = [

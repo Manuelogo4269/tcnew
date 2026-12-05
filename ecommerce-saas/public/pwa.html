@@ -1549,6 +1549,19 @@
     // ==========================================
     // 6. ESTADO ONLINE / OFFLINE EN TIEMPO REAL
     // ==========================================
+    const toast = document.getElementById('toast-msg');
+    let toastTimeout = null;
+
+    function showToast(message) {
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
     const netBadge = document.getElementById('net-status-badge');
     const netText = document.getElementById('net-status-text');
 
@@ -1633,20 +1646,8 @@
     }
 
     // ==========================================
-    // 9. TOAST NOTIFICACIONES VISUALES
+    // 9. TOAST NOTIFICACIONES VISUALES (definido en sección 6 para evitar TDZ offline)
     // ==========================================
-    const toast = document.getElementById('toast-msg');
-    let toastTimeout = null;
-
-    function showToast(message) {
-      if (!toast) return;
-      toast.textContent = message;
-      toast.classList.add('show');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.remove('show');
-      }, 3000);
-    }
 
     // ==========================================
     // 10. SUITE DE AUDITORÍA AUTOMÁTICA EN VIVO
