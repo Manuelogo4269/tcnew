@@ -35,20 +35,24 @@ if (!function_exists('findTenantBySlugOrDomain')) {
 }
 
 foreach ($centralDomains as $domain) {
-    Route::domain($domain)->group(function () {
-        Route::get('/', [CentralPortalController::class, 'index'])->name('central.home');
-        Route::get('/planes', [CentralPortalController::class, 'showPlans'])->name('central.plans');
+    $routeNamePrefix = $domain === 'atelier-zacatecas.onrender.com'
+        ? 'central.'
+        : 'central.' . str_replace(['.', '-'], ['_', '_'], $domain) . '.';
+
+    Route::domain($domain)->name($routeNamePrefix)->group(function () {
+        Route::get('/', [CentralPortalController::class, 'index'])->name('home');
+        Route::get('/planes', [CentralPortalController::class, 'showPlans'])->name('plans');
         Route::get('/pwa', function () {
             return response()->file(public_path('pwa.html'));
-        })->name('central.pwa');
+        })->name('pwa');
         Route::get('/app', function () {
             return response()->file(public_path('pwa.html'));
-        })->name('central.app');
-        Route::post('/rentar-tienda', [CentralPortalController::class, 'registerTenant'])->name('central.rent.tenant');
-        Route::get('/api/global-search', [CentralPortalController::class, 'apiSearch'])->name('central.api.search');
-        Route::get('/api/reviews', [CentralPortalController::class, 'getReviews'])->name('central.api.reviews.index');
-        Route::post('/api/reviews', [CentralPortalController::class, 'storeReview'])->name('central.api.reviews.store');
-        Route::get('/api/walking-route', [CentralPortalController::class, 'getWalkingRoute'])->name('central.api.walking_route');
+        })->name('app');
+        Route::post('/rentar-tienda', [CentralPortalController::class, 'registerTenant'])->name('rent.tenant');
+        Route::get('/api/global-search', [CentralPortalController::class, 'apiSearch'])->name('api.search');
+        Route::get('/api/reviews', [CentralPortalController::class, 'getReviews'])->name('api.reviews.index');
+        Route::post('/api/reviews', [CentralPortalController::class, 'storeReview'])->name('api.reviews.store');
+        Route::get('/api/walking-route', [CentralPortalController::class, 'getWalkingRoute'])->name('api.walking_route');
         Route::get('/api/system-diag', function () {
             $logFile = storage_path('logs/laravel.log');
             $logContent = file_exists($logFile) ? file_get_contents($logFile) : 'No log file found.';
@@ -81,12 +85,12 @@ foreach ($centralDomains as $domain) {
             $query = request()->getQueryString();
             $target = '/' . $tenant . ($query ? '?' . $query : '');
             return redirect()->to($target, 301);
-        })->name('central.tenant.store');
+        })->name('tenant.store');
 
         // Direct Company Standalone Page (e.g. /conceptos7, /acropolis) without entering the central app
         Route::get('/{tenant}', [\App\Http\Controllers\StorefrontController::class, 'show'])
             ->where('tenant', '^(?!planes|rentar-tienda|login|register|logout|manifest\.json|sw\.js|offline\.html|tenant-admin|admin|api|tienda|auth|storage|livewire|telescope).*$')
-            ->name('central.tenant.direct');
+            ->name('tenant.direct');
 
         // Clean Direct Store Admin Route /{tenant}/admin -> redirect to /tienda/{tenant}/admin
         Route::get('/{tenant}/admin', function (string $tenant) {
@@ -107,20 +111,20 @@ foreach ($centralDomains as $domain) {
             auth()->guard('tenant')->logout();
 
             return redirect("/tenant-admin/login?tenant={$tenant->id}");
-        })->name('central.tenant.admin');
+        })->name('tenant.admin');
 
-        Route::post('/api/tienda/{tenant}/checkout', [\App\Http\Controllers\CheckoutController::class, 'processCheckout'])->name('central.tenant.checkout');
+        Route::post('/api/tienda/{tenant}/checkout', [\App\Http\Controllers\CheckoutController::class, 'processCheckout'])->name('tenant.checkout');
 
         // Services, Staff, Appointments & Memberships
-        Route::get('/api/tienda/{tenant}/services', [\App\Http\Controllers\AppointmentController::class, 'services'])->name('central.tenant.services');
-        Route::get('/api/tienda/{tenant}/staff', [\App\Http\Controllers\AppointmentController::class, 'staff'])->name('central.tenant.staff');
-        Route::get('/api/tienda/{tenant}/appointments/available-slots', [\App\Http\Controllers\AppointmentController::class, 'availableSlots'])->name('central.tenant.appointments.slots');
-        Route::post('/api/tienda/{tenant}/appointments', [\App\Http\Controllers\AppointmentController::class, 'book'])->name('central.tenant.appointments.book');
-        Route::get('/api/tienda/{tenant}/appointments/my-appointments', [\App\Http\Controllers\AppointmentController::class, 'myAppointments'])->name('central.tenant.appointments.my');
-        Route::get('/api/tienda/{tenant}/memberships/plans', [\App\Http\Controllers\AppointmentController::class, 'membershipPlans'])->name('central.tenant.memberships.plans');
-        Route::get('/api/tienda/{tenant}/memberships/my-card', [\App\Http\Controllers\AppointmentController::class, 'myMembership'])->name('central.tenant.memberships.card');
-        Route::post('/api/tienda/{tenant}/push/subscribe', [\App\Http\Controllers\AppointmentController::class, 'subscribePush'])->name('central.tenant.push.subscribe');
-        Route::post('/api/tienda/{tenant}/push/send-test', [\App\Http\Controllers\AppointmentController::class, 'sendTestPush'])->name('central.tenant.push.test');
+        Route::get('/api/tienda/{tenant}/services', [\App\Http\Controllers\AppointmentController::class, 'services'])->name('tenant.services');
+        Route::get('/api/tienda/{tenant}/staff', [\App\Http\Controllers\AppointmentController::class, 'staff'])->name('tenant.staff');
+        Route::get('/api/tienda/{tenant}/appointments/available-slots', [\App\Http\Controllers\AppointmentController::class, 'availableSlots'])->name('tenant.appointments.slots');
+        Route::post('/api/tienda/{tenant}/appointments', [\App\Http\Controllers\AppointmentController::class, 'book'])->name('tenant.appointments.book');
+        Route::get('/api/tienda/{tenant}/appointments/my-appointments', [\App\Http\Controllers\AppointmentController::class, 'myAppointments'])->name('tenant.appointments.my');
+        Route::get('/api/tienda/{tenant}/memberships/plans', [\App\Http\Controllers\AppointmentController::class, 'membershipPlans'])->name('tenant.memberships.plans');
+        Route::get('/api/tienda/{tenant}/memberships/my-card', [\App\Http\Controllers\AppointmentController::class, 'myMembership'])->name('tenant.memberships.card');
+        Route::post('/api/tienda/{tenant}/push/subscribe', [\App\Http\Controllers\AppointmentController::class, 'subscribePush'])->name('tenant.push.subscribe');
+        Route::post('/api/tienda/{tenant}/push/send-test', [\App\Http\Controllers\AppointmentController::class, 'sendTestPush'])->name('tenant.push.test');
 
         Route::post('/api/tienda/{tenant}/layout', function (string $tenantId, \Illuminate\Http\Request $request) {
             $tenant = findTenantBySlugOrDomain($tenantId);
@@ -146,7 +150,7 @@ foreach ($centralDomains as $domain) {
                 'success' => true,
                 'message' => '¡Diseño y orden de bloques actualizado con éxito!',
             ]);
-        })->name('central.tenant.layout.update');
+        })->name('tenant.layout.update');
 
         Route::get('/login', [CentralAuthController::class, 'showLogin'])->name('login');
         Route::post('/login', [CentralAuthController::class, 'login'])->name('login.submit');
@@ -174,7 +178,7 @@ foreach ($centralDomains as $domain) {
                 'Pragma' => 'no-cache',
                 'Expires' => '0',
             ]);
-        })->name('central.pwa.manifest');
+        })->name('pwa.manifest');
 
         Route::get('/sw.js', function () {
             return response(file_get_contents(public_path('sw.js')), 200, [
@@ -184,7 +188,7 @@ foreach ($centralDomains as $domain) {
                 'Expires' => '0',
                 'Service-Worker-Allowed' => '/',
             ]);
-        })->name('central.pwa.sw');
+        })->name('pwa.sw');
     });
 }
 

@@ -22,7 +22,10 @@ class MobileStoreController extends Controller
      */
     public function index()
     {
-        $stores = Tenant::with('domains')->get()->map(function (Tenant $tenant) {
+        $stores = Tenant::where('id', 'not like', 'test%')
+            ->with('domains')
+            ->get()
+            ->map(function (Tenant $tenant) {
             $settings = $tenant->run(fn () => StoreSetting::first());
 
             return [
