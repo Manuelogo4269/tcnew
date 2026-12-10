@@ -51,7 +51,7 @@ class ZacatecasLocationAndPwaTest extends TestCase
             $this->markTestSkipped('Tenant conceptos7 does not exist.');
         }
 
-        $response = $this->get('http://conceptos7.localhost/');
+        $response = $this->get('http://localhost/conceptos7/');
         $response->assertStatus(200);
 
         // Verify location information in modal / storefront
