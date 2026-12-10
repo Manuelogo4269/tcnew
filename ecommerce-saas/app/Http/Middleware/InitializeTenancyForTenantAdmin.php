@@ -16,12 +16,6 @@ class InitializeTenancyForTenantAdmin
             $tenantParam = $request->query('tenant');
         }
 
-        \Log::info('tenant-admin-middleware-debug', [
-            'sessionId' => session()->getId(),
-            'sessionData' => session()->all(),
-            'cookie' => $request->cookie('laravel-session'),
-        ]);
-
         if (!$tenantParam) {
             return redirect('/');
         }
