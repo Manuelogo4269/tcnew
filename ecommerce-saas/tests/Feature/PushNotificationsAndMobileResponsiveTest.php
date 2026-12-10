@@ -68,3 +68,4 @@ class PushNotificationsAndMobileResponsiveTest extends TestCase
         $response->assertSee('bottom: calc(134px + env(safe-area-inset-bottom, 0px))', false);
     }
 }
+

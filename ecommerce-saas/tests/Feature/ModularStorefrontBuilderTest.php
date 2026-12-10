@@ -197,7 +197,7 @@ class ModularStorefrontBuilderTest extends TestCase
             ],
         ];
 
-        $response = $this->postJson('/api/tienda/conceptos7/layout', [
+        $response = $this->postJson('/api/conceptos7/layout', [
             'layout_blocks' => $newBlocks,
         ]);
 
@@ -212,3 +212,4 @@ class ModularStorefrontBuilderTest extends TestCase
         $this->assertFalse($saved[1]['is_visible']);
     }
 }
+

@@ -30,3 +30,4 @@ class CustomerCrossStoreAuthTest extends TestCase
         $this->assertEquals($user->email, Auth::guard('web')->user()?->email);
     }
 }
+

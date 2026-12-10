@@ -74,7 +74,7 @@ class ZacatecasLocationAndPwaTest extends TestCase
         // Enforce database session to test production behavior
         config(['session.driver' => 'database']);
 
-        $response = $this->get('/tienda/conceptos7');
+        $response = $this->get('/conceptos7');
         $response->assertStatus(200);
         $response->assertSee('D & R CONCEPTOS');
         $response->assertSee('conceptos7');
@@ -104,7 +104,7 @@ class ZacatecasLocationAndPwaTest extends TestCase
         $portalResponse->assertSee('Volver al Inicio de Zacatecas');
 
         // 2. Tenant Storefront Return to Home Controls
-        $storeResponse = $this->get('/tienda/conceptos7');
+        $storeResponse = $this->get('/conceptos7');
         $storeResponse->assertStatus(200);
         $storeResponse->assertSee('btnHeaderBackPortal');
         $storeResponse->assertSee('Inicio Zacatecas');
@@ -114,4 +114,5 @@ class ZacatecasLocationAndPwaTest extends TestCase
         $storeResponse->assertSee('initPwaHistoryGuard');
     }
 }
+
 
