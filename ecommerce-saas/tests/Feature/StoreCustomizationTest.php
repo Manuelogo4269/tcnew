@@ -68,7 +68,7 @@ class StoreCustomizationTest extends TestCase
         $adminUser = $tenant->run(fn () => \App\Models\TenantUser::where('email', 'admin@conceptos7.com')->first());
         $adminResponse = $this->withSession(['tenant_admin_tenant_id' => 'conceptos7'])
             ->actingAs($adminUser, 'tenant')
-            ->get('http://localhost/conceptos7/tenant-admin');
+            ->get('http://localhost/tenant-admin?tenant=conceptos7');
         $adminResponse->assertStatus(200);
         $adminResponse->assertSee('--tenant-brand-primary: #2563eb;', false);
 
@@ -144,7 +144,7 @@ class StoreCustomizationTest extends TestCase
         $adminUser = $tenant->run(fn () => \App\Models\TenantUser::where('email', 'admin@conceptos7.com')->first());
         $adminResponse = $this->withSession(['tenant_admin_tenant_id' => 'conceptos7'])
             ->actingAs($adminUser, 'tenant')
-            ->get('http://localhost/conceptos7/tenant-admin/store-settings/1/edit');
+            ->get('http://localhost/tenant-admin/store-settings/1/edit?tenant=conceptos7');
         $adminResponse->assertStatus(200);
         $adminResponse->assertSee('Página Web Oficial e Independiente de tu Empresa');
         $adminResponse->assertSee('/conceptos7', false);
