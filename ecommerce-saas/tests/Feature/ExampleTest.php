@@ -28,7 +28,7 @@ class ExampleTest extends TestCase
 
         $response = $this->withSession(['tenant_admin_tenant_id' => 'conceptos7'])
             ->actingAs($user, 'tenant')
-            ->get('http://localhost/conceptos7/tenant-admin');
+            ->get('http://localhost/tenant-admin?tenant=conceptos7');
 
         $response->assertStatus(200);
         $response->assertSee('/tenant-admin/products/create');
