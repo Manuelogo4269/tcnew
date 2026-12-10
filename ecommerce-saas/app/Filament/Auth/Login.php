@@ -168,6 +168,11 @@ class Login extends BaseLogin
 
         session()->regenerate();
         session()->forget('url.intended');
+        \Log::info('tenant-login-debug', [
+            'tenantId' => tenant('id'),
+            'sessionTenantId' => session('tenant_admin_tenant_id'),
+            'tenantAuthenticated' => auth()->guard('tenant')->check(),
+        ]);
 
         return app(LoginResponse::class);
     }
