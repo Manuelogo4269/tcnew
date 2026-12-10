@@ -144,7 +144,7 @@ class TenantCheckoutAndRouteOptimizerTest extends TestCase
         $guestTenant = $this->get('http://localhost/conceptos7');
         $guestTenant->assertStatus(200);
         $guestTenant->assertSee('const IS_USER_LOGGED_IN = false;', false);
-        $guestTenant->assertSee('id="headerCartBadge" class="header-cart-badge">🔒</span>', false);
+        $guestTenant->assertSee('id="headerCartBadge" class="header-cart-badge">0</span>', false);
 
         // 3. Authenticated user sees open cart badge
         $user = \App\Models\CentralUser::firstOrCreate(
