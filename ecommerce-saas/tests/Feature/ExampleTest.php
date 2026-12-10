@@ -26,7 +26,8 @@ class ExampleTest extends TestCase
         $tenant = Tenant::find('conceptos7');
         $user = $tenant->run(fn () => TenantUser::where('email', 'admin@conceptos7.com')->first());
 
-        $response = $this->actingAs($user, 'tenant')
+        $response = $this->withSession(['tenant_admin_tenant_id' => 'conceptos7'])
+            ->actingAs($user, 'tenant')
             ->get('http://conceptos7.localhost/tenant-admin');
 
         $response->assertStatus(200);

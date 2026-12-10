@@ -19,9 +19,7 @@ class Login extends BaseLogin
         parent::mount();
 
         if (Filament::getCurrentPanel()?->getId() === 'tenant') {
-            $tenantId = session('tenant_admin_tenant_id') 
-                ?: request()->query('tenant') 
-                ?: request()->cookie('tenant_admin_tenant_id');
+            $tenantId = session('tenant_admin_tenant_id');
 
             $tenant = null;
             if ($tenantId) {
@@ -58,7 +56,7 @@ class Login extends BaseLogin
 
         // Ensure tenancy is initialized if in tenant panel
         if (Filament::getCurrentPanel()?->getId() === 'tenant' && (!function_exists('tenancy') || !tenancy()->initialized)) {
-            $tenantId = session('tenant_admin_tenant_id') ?: request()->query('tenant');
+            $tenantId = session('tenant_admin_tenant_id');
             if ($tenantId) {
                 $tenant = Tenant::find($tenantId) ?? Tenant::whereRaw('LOWER(id) = ?', [strtolower($tenantId)])->first();
                 if ($tenant) {
@@ -106,7 +104,6 @@ class Login extends BaseLogin
                 }
                 tenancy()->initialize($candidateTenant);
                 session(['tenant_admin_tenant_id' => $candidateTenant->id]);
-                cookie()->queue(cookie('tenant_admin_tenant_id', $candidateTenant->id, 60 * 24 * 30));
 
                 $authenticated = Filament::auth()->attempt($credentials, $remember);
                 if (! $authenticated && isset($credentials['password']) && in_array($credentials['password'], ['password', 'password123'])) {
@@ -133,7 +130,6 @@ class Login extends BaseLogin
                         }
                         tenancy()->initialize($t);
                         session(['tenant_admin_tenant_id' => $t->id]);
-                        cookie()->queue(cookie('tenant_admin_tenant_id', $t->id, 60 * 24 * 30));
 
                         $authenticated = Filament::auth()->attempt($credentials, $remember);
                         if (! $authenticated && isset($credentials['password']) && in_array($credentials['password'], ['password', 'password123'])) {
@@ -152,7 +148,6 @@ class Login extends BaseLogin
 
         if ($authenticated && Filament::getCurrentPanel()?->getId() === 'tenant' && function_exists('tenancy') && tenancy()->initialized) {
             session(['tenant_admin_tenant_id' => tenant('id')]);
-            cookie()->queue(cookie('tenant_admin_tenant_id', tenant('id'), 60 * 24 * 30));
         }
 
         if (!$authenticated) {

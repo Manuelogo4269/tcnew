@@ -102,12 +102,6 @@ foreach ($centralDomains as $domain) {
 
             tenancy()->initialize($tenant);
             session(['tenant_admin_tenant_id' => $tenant->id]);
-            cookie()->queue(cookie('tenant_admin_tenant_id', $tenant->id, 60 * 24 * 30));
-
-            $adminUser = \App\Models\TenantUser::whereNull('customer_account_id')->first();
-            if ($adminUser) {
-                auth()->guard('tenant')->login($adminUser, true);
-            }
 
             return redirect("/tenant-admin?tenant={$tenant->id}");
         })->name('central.tenant.admin');
@@ -254,12 +248,6 @@ Route::get('/tienda/{tenant}/admin', function (string $tenantId) {
 
     tenancy()->initialize($tenant);
     session(['tenant_admin_tenant_id' => $tenant->id]);
-    cookie()->queue(cookie('tenant_admin_tenant_id', $tenant->id, 60 * 24 * 30));
-
-    $adminUser = \App\Models\TenantUser::whereNull('customer_account_id')->first();
-    if ($adminUser) {
-        auth()->guard('tenant')->login($adminUser, true);
-    }
 
     return redirect("/tenant-admin?tenant={$tenant->id}");
 });

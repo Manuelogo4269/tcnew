@@ -61,6 +61,7 @@ class TenantPanelProvider extends PanelProvider
                 \App\Http\Middleware\ApplyTenantThemeToAdmin::class,
             ])
             ->authMiddleware([
+                \App\Http\Middleware\InitializeTenancyForTenantAdmin::class,
                 Authenticate::class,
             ]);
     }

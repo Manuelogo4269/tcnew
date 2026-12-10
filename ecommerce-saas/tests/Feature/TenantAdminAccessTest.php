@@ -3,24 +3,63 @@
 namespace Tests\Feature;
 
 use App\Models\Tenant;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class TenantAdminAccessTest extends TestCase
 {
-    public function test_subdomain_tenant_admin_redirects_to_login(): void
+    public function test_direct_subdomain_tenant_admin_is_blocked(): void
     {
         $response = $this->get('http://conceptos7.localhost/tenant-admin');
-        $response->assertStatus(302);
-        $this->assertStringEndsWith('/tenant-admin/login', $response->headers->get('Location'));
+        $response->assertRedirect('/');
     }
 
-    public function test_universal_path_tenant_admin_redirects_with_session(): void
+    public function test_direct_tenant_admin_urls_are_blocked_without_entry_route(): void
     {
-        $response = $this->get('/tienda/conceptos7/admin');
-        $response->assertStatus(302);
-        $response->assertRedirect('/tenant-admin?tenant=conceptos7');
-        $response->assertSessionHas('tenant_admin_tenant_id', 'conceptos7');
-        $this->assertTrue(auth()->guard('tenant')->check());
+        $adminUrls = collect(Route::getRoutes()->getRoutes())
+            ->filter(fn ($route) => str_starts_with($route->uri(), 'tenant-admin'))
+            ->filter(fn ($route) => in_array('GET', $route->methods(), true))
+            ->map(fn ($route) => '/' . preg_replace('/\{[^}]+\}/', '1', $route->uri()))
+            ->unique()
+            ->values();
+
+        $this->assertNotEmpty($adminUrls);
+
+        foreach ($adminUrls as $url) {
+            $response = $this->get($url);
+            $response->assertRedirect('/');
+        }
+
+        $this->get('/tenant-admin?tenant=conceptos7')->assertRedirect('/');
+        $this->get('/tenant-admin/login?tenant=conceptos7')->assertRedirect('/');
+    }
+
+    public function test_all_universal_path_tenant_admin_routes_redirect_without_auto_login(): void
+    {
+        $tenantIds = Tenant::where('id', 'not like', 'test%')->pluck('id');
+
+        $this->assertNotEmpty($tenantIds);
+
+        foreach ($tenantIds as $tenantId) {
+            $response = $this->get("/tienda/{$tenantId}/admin");
+            $response->assertStatus(302);
+            $response->assertRedirect("/tenant-admin?tenant={$tenantId}");
+            $response->assertSessionHas('tenant_admin_tenant_id', $tenantId);
+            $this->assertFalse(auth()->guard('tenant')->check());
+        }
+    }
+
+    public function test_entry_route_allows_the_selected_tenant_login_page(): void
+    {
+        $entryResponse = $this->get('/tienda/conceptos7/admin');
+
+        $entryResponse->assertRedirect('/tenant-admin?tenant=conceptos7');
+        $entryResponse->assertSessionHas('tenant_admin_tenant_id', 'conceptos7');
+
+        $loginResponse = $this->withSession(['tenant_admin_tenant_id' => 'conceptos7'])
+            ->get('/tenant-admin/login');
+
+        $loginResponse->assertOk();
     }
 
     public function test_tenant_admin_panel_accessible_with_session(): void
