@@ -166,7 +166,7 @@ class Login extends BaseLogin
             $this->throwFailureValidationException();
         }
 
-        session()->regenerate();
+        session()->regenerateToken();
         session()->forget('url.intended');
         session()->save();
 
