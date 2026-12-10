@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\StoreSetting;
 use App\Models\Tenant;
+use App\Support\TenantLookup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -27,7 +28,7 @@ class StorefrontController extends Controller
         $request = $request ?? request();
         $targetTenant = $tenant ?? request()->route('tenant') ?? (string) tenant('id');
 
-        $tenantModel = findTenantBySlugOrDomain((string) $targetTenant);
+        $tenantModel = TenantLookup::find((string) $targetTenant);
         if (!$tenantModel) {
             try {
                 if (file_exists(database_path('seeders/ZacatecasRealBusinessesSeeder.php'))) {
@@ -37,7 +38,7 @@ class StorefrontController extends Controller
                     (new \Database\Seeders\ZacatecasRealBusinessesSeeder())->run();
                 }
             } catch (\Throwable $e) {}
-            $tenantModel = findTenantBySlugOrDomain((string) $targetTenant);
+            $tenantModel = TenantLookup::find((string) $targetTenant);
         }
         if (!$tenantModel) {
             abort(404, 'Página de empresa no encontrada.');
