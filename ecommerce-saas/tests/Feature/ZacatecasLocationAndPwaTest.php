@@ -109,7 +109,7 @@ class ZacatecasLocationAndPwaTest extends TestCase
         $storeResponse->assertSee('btnHeaderBackPortal');
         $storeResponse->assertSee('Inicio Zacatecas');
         $storeResponse->assertSee('pwaFloatingBottomBar');
-        $storeResponse->assertSee('pwaFabHomeBtn');
+        $storeResponse->assertSee('pwaFloatingHomePill');
         $storeResponse->assertSee('Volver al Inicio del Portal');
         $storeResponse->assertSee('initPwaHistoryGuard');
     }

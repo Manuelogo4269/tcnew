@@ -70,16 +70,19 @@ class ModularStorefrontBuilderTest extends TestCase
 
     public function test_default_modular_storefront_renders_all_sections(): void
     {
-        $response = $this->get('/tienda/conceptos7');
+        $response = $this->get('/conceptos7');
         $response->assertStatus(200);
 
+        // Debug: save response content
+        file_put_contents('debug_response.html', $response->getContent());
+        
         // Check that default sections exist in body
         $response->assertSee('<section class="hero-carousel-container"', false);
         $response->assertSee('<section class="trust-bar">', false);
         $response->assertSee('<section class="flash-deals-section"', false);
         $response->assertSee('id="categorias"', false);
         $response->assertSee('id="catalogo"', false);
-        $response->assertSee('⏳ La oferta finaliza en:');
+        $response->assertSee('Oferta finaliza en:');
     }
 
     public function test_hiding_a_section_removes_it_from_storefront(): void
@@ -105,10 +108,10 @@ class ModularStorefrontBuilderTest extends TestCase
         $settings->save();
         tenancy()->end();
 
-        $response = $this->get('/tienda/conceptos7');
+        $response = $this->get('/conceptos7');
         $response->assertStatus(200);
         $response->assertDontSee('<section class="flash-deals-section"', false);
-        $response->assertDontSee('⏳ La oferta finaliza en:');
+        $response->assertDontSee('Oferta finaliza en:');
         $response->assertSee('<section class="hero-carousel-container"', false);
     }
 
@@ -151,7 +154,7 @@ class ModularStorefrontBuilderTest extends TestCase
         $settings->save();
         tenancy()->end();
 
-        $response = $this->get('/tienda/conceptos7');
+        $response = $this->get('/conceptos7');
         $response->assertStatus(200);
 
         $content = $response->getContent();
@@ -167,7 +170,7 @@ class ModularStorefrontBuilderTest extends TestCase
     public function test_live_modular_editor_is_rendered_for_tenant_admin(): void
     {
         $response = $this->withSession(['tenant_admin_tenant_id' => 'conceptos7'])
-            ->get('/tienda/conceptos7');
+            ->get('/conceptos7');
 
         $response->assertStatus(200);
         $response->assertSee('liveModularEditorApp');

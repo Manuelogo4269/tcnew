@@ -21,8 +21,8 @@ class CustomerCrossStoreAuthTest extends TestCase
             ]
         );
 
-        // Log in on central and visit tenant store
-        $response = $this->actingAs($user, 'web')->get('http://localhost/tienda/conceptos7');
+        // Log in on central and visit tenant store (direct URL, not /tienda/ redirect)
+        $response = $this->actingAs($user, 'web')->get('http://localhost/conceptos7');
         $response->assertStatus(200);
 
         // Verify that web auth check remains true

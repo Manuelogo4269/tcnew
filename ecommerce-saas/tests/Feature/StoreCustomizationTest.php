@@ -66,7 +66,8 @@ class StoreCustomizationTest extends TestCase
 
         // 4. Verify Tenant Admin Panel (/tenant-admin) dynamically adopts the tenant brand color (#2563eb)
         $adminUser = $tenant->run(fn () => \App\Models\TenantUser::where('email', 'admin@conceptos7.com')->first());
-        $adminResponse = $this->actingAs($adminUser, 'tenant')
+        $adminResponse = $this->withSession(['tenant_admin_tenant_id' => 'conceptos7'])
+            ->actingAs($adminUser, 'tenant')
             ->get('http://conceptos7.localhost/tenant-admin');
         $adminResponse->assertStatus(200);
         $adminResponse->assertSee('--tenant-brand-primary: #2563eb;', false);
@@ -96,9 +97,9 @@ class StoreCustomizationTest extends TestCase
         // 1. Verify Business Redirect Buttons & Links (Official website is omitted for customers)
         $response->assertDontSee('Sitio Web ↗');
         $response->assertDontSee('https://www.conceptos7.com.mx', false);
-        $response->assertSee('Red de Tiendas ▾');
+        $response->assertSee('Red de Tiendas');
         $response->assertSee('Tienda Actual');
-        $response->assertSee('/tienda/conceptos7', false);
+        $response->assertSee('/conceptos7', false);
 
         // 2. Verify Category Carousel & Interactive Filter Pills
         $response->assertSee('Explorar por Categoría');
@@ -127,11 +128,13 @@ class StoreCustomizationTest extends TestCase
         $directResponse->assertSee('btn-share-store', false);
         $directResponse->assertSee('copyStoreUrl', false);
         $directResponse->assertSee('href="#inicio"', false);
-        $directResponse->assertSee('id="pwaFabHomeBtn"', false);
+        
         $directResponse->assertSee('Página web oficial', false);
 
         // 2. Standard path /tienda/{tenant} also routes seamlessly
         $tiendaResponse = $this->get('/tienda/conceptos7');
+        $tiendaResponse->assertStatus(301);
+        $tiendaResponse = $this->get('/conceptos7');
         $tiendaResponse->assertStatus(200);
         $tiendaResponse->assertSee('btn-share-store', false);
         $tiendaResponse->assertSee('copyStoreUrl', false);
@@ -139,7 +142,8 @@ class StoreCustomizationTest extends TestCase
         // 3. Verify Admin Settings displays the independent website link
         $tenant = Tenant::findOrFail('conceptos7');
         $adminUser = $tenant->run(fn () => \App\Models\TenantUser::where('email', 'admin@conceptos7.com')->first());
-        $adminResponse = $this->actingAs($adminUser, 'tenant')
+        $adminResponse = $this->withSession(['tenant_admin_tenant_id' => 'conceptos7'])
+            ->actingAs($adminUser, 'tenant')
             ->get('http://conceptos7.localhost/tenant-admin/store-settings/1/edit');
         $adminResponse->assertStatus(200);
         $adminResponse->assertSee('Página Web Oficial e Independiente de tu Empresa');

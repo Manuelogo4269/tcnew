@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio PWA: Ciclo de Vida y Listeners de Service Worker</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="manifest" href="./manifest.json">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <span class="badge">PWA Laboratory & Demo</span>
+      <h1>Ciclo de Vida de un Service Worker</h1>
+      <p class="subtitle">Demostración práctica de eventos: <code>install</code>, <code>activate</code> y <code>fetch</code></p>
+    </header>
+
+    <!-- Panel de Estado en Tiempo Real -->
+    <section class="card status-card">
+      <h2>1. Estado del Service Worker y Conectividad</h2>
+      <div class="grid-status">
+        <div class="status-item">
+          <span class="label">Soporte en Navegador:</span>
+          <span id="sw-support" class="pill pill-unknown">Comprobando...</span>
+        </div>
+        <div class="status-item">
+          <span class="label">Estado del Controlador:</span>
+          <span id="sw-controller" class="pill pill-unknown">Sin controlador</span>
+        </div>
+        <div class="status-item">
+          <span class="label">Fase del Ciclo de Vida:</span>
+          <span id="sw-state" class="pill pill-unknown">Inactivo</span>
+        </div>
+        <div class="status-item">
+          <span class="label">Estado de Red:</span>
+          <span id="network-status" class="pill pill-success">Online</span>
+        </div>
+      </div>
+      <div class="scope-info">
+        <strong>Ámbito (Scope):</strong> <code id="sw-scope">No registrado</code>
+      </div>
+    </section>
+
+    <!-- Panel de Pruebas Interactivas -->
+    <section class="card actions-card">
+      <h2>2. Banco de Pruebas de Eventos</h2>
+      <p class="section-desc">Interactúa con estos controles para disparar y observar el comportamiento de los listeners en el Service Worker y en la consola.</p>
+      
+      <div class="button-group">
+        <button id="btn-fetch" class="btn btn-primary">
+          <span class="icon">⚡</span> Probar Evento Fetch (Petición)
+        </button>
+        <button id="btn-update" class="btn btn-secondary">
+          <span class="icon">🔄</span> Verificar Actualización (sw.update)
+        </button>
+        <button id="btn-unregister" class="btn btn-warning">
+          <span class="icon">⚠️</span> Desregistrar SW (unregister)
+        </button>
+        <button id="btn-clear-cache" class="btn btn-danger">
+          <span class="icon">🗑️</span> Borrar Cache Storage
+        </button>
+      </div>
+
+      <div id="fetch-result-box" class="result-box hidden">
+        <strong>Respuesta de Fetch:</strong>
+        <span id="fetch-result-text"></span>
+      </div>
+    </section>
+
+    <!-- Guía Didáctica de Pasos de Prueba -->
+    <section class="card guide-card">
+      <h2>3. Pasos Guiados para Evidencia de Pruebas</h2>
+      <ol class="guide-list">
+        <li><strong>Primera carga (Instalación):</strong> Abre la consola de DevTools (F12) o pestaña <em>Application > Service Workers</em>. Observa el disparo secuencial de <code>install</code> y <code>activate</code>.</li>
+        <li><strong>Segunda carga (Recarga F5):</strong> Recarga la página. Observa que el Service Worker ya está activo y <strong>no</strong> vuelve a ejecutar <code>install</code> ni <code>activate</code>; en su lugar, intercepta los recursos con el evento <code>fetch</code>.</li>
+        <li><strong>Prueba Offline:</strong> En la pestaña <em>Network</em> o <em>Application</em>, marca la casilla <strong>Offline</strong> y recarga la página. Comprueba cómo la página sigue funcionando gracias al Cache Storage.</li>
+        <li><strong>Detección de Cambios:</strong> Modifica la versión de caché en <code>sw.js</code> (por ejemplo a <code>'pwa-demo-cache-v2'</code>), recarga y observa el paso por el estado <code>waiting</code>.</li>
+      </ol>
+    </section>
+
+    <!-- Monitor de Consola Integrado en Pantalla -->
+    <section class="card console-card">
+      <div class="console-header">
+        <h2>4. Registro de Eventos en Tiempo Real (Log)</h2>
+        <button id="btn-clear-logs" class="btn-sm">Limpiar Log</button>
+      </div>
+      <div id="console-output" class="console-box" role="log" aria-live="polite"></div>
+    </section>
+
+    <footer class="footer">
+      <p>Desarrollo de Aplicaciones Web Progresivas (PWA) | Actividad Práctica de Investigación</p>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

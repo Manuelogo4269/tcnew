@@ -46,7 +46,7 @@ class PushNotificationsAndMobileResponsiveTest extends TestCase
 
     public function test_storefront_renders_appointments_memberships_and_non_overlapping_mobile_ui(): void
     {
-        $response = $this->get("/tienda/{$this->tenantId}");
+        $response = $this->get("/{$this->tenantId}");
         $response->assertStatus(200);
 
         // 1. Appointments & Membership modal triggers
@@ -64,7 +64,7 @@ class PushNotificationsAndMobileResponsiveTest extends TestCase
         $response->assertSee('pwa-floating-bottom-bar', false);
         $response->assertSee('whatsapp-float', false);
         $response->assertSee('btn-floating-visual-editor', false);
-        $response->assertSee('bottom: calc(76px + env(safe-area-inset-bottom, 0px))', false);
+        $response->assertSee('bottom: max(20px, env(safe-area-inset-bottom))', false);
         $response->assertSee('bottom: calc(134px + env(safe-area-inset-bottom, 0px))', false);
     }
 }

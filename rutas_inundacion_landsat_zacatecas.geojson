@@ -1,0 +1,74 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "source": "Landsat 9 + RutaVIVA Risk Engine",
+    "city": "Zacatecas, Zac., México",
+    "algorithm": "NDWI > 0.12 Thresholding"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "zona_inundada",
+        "peligro": "ALTO",
+        "calle": "Arroyo de la Plata / Blvd. Adolfo López Mateos",
+        "calado_m": 0.95
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -102.5765,
+              22.775
+            ],
+            [
+              -102.572,
+              22.7735
+            ],
+            [
+              -102.568,
+              22.769
+            ],
+            [
+              -102.565,
+              22.764
+            ],
+            [
+              -102.5675,
+              22.7635
+            ],
+            [
+              -102.571,
+              22.7675
+            ],
+            [
+              -102.5745,
+              22.772
+            ],
+            [
+              -102.5765,
+              22.775
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "refugio_seguro",
+        "nombre": "Centro Comunitario Zacatecas",
+        "capacidad_personas": 250,
+        "estado": "ACTIVO"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -102.559,
+          22.763
+        ]
+      }
+    }
+  ]
+}

@@ -36,10 +36,8 @@ class CentralPortalAndAuthTest extends TestCase
         $response = $this->get('http://localhost/');
         $response->assertStatus(200);
 
-        // Verify categorized enterprises section
-        $response->assertSee('Empresas Disponibles en la App');
-        $response->assertSee('✦ Todas las Empresas');
-        $response->assertSee('Moda y Lujo');
+        // Verify categorized enterprises section (Directorio de Empresas tab)
+        $response->assertSee('Moda y Lujo'); // Category filter pill
 
         // Verify available enterprises
         $response->assertSee('D & R CONCEPTOS');

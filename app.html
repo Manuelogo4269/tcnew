@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>RutaVIVA — App Móvil</title>
+  
+  <!-- PWA & Mobile Web App Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#091024">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #091024;
+      --app-blue: #2563eb;
+      --route-blue: #2563eb;
+      --route-border: #1d4ed8;
+      --danger-red: #ef4444;
+      --safe-green: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-dark);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top App Bar */
+    .app-header {
+      height: 58px;
+      padding: 0 16px;
+      background: rgba(9, 16, 36, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      flex-shrink: 0;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-logo-badge {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #1e3a8a, #0284c7);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      box-shadow: 0 0 12px rgba(2, 132, 199, 0.4);
+    }
+
+    .app-title-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+
+    .emergency-indicator {
+      background: #ef4444;
+      color: #ffffff;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
+    }
+
+    .pulsing-dot {
+      width: 7px;
+      height: 7px;
+      background: #ffffff;
+      border-radius: 50%;
+      animation: pulseAlert 1.4s infinite;
+    }
+
+    @keyframes pulseAlert {
+      0% { opacity: 0.3; }
+      50% { opacity: 1; }
+      100% { opacity: 0.3; }
+    }
+
+    /* Map View Container */
+    .map-container {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    #appMap {
+      width: 100%;
+      height: 100%;
+      background: #091024;
+    }
+
+    /* Floating Alert Banner (Slide 3) */
+    .floating-alert-card {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 440px;
+      margin: 0 auto;
+      background: #fee2e2;
+      border: 1px solid #f87171;
+      border-radius: 14px;
+      padding: 10px 14px;
+      color: #991b1b;
+      z-index: 1000;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .alert-icon-big {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .floating-alert-card strong {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .floating-alert-card p {
+      font-size: 0.72rem;
+      color: #7f1d1d;
+      line-height: 1.3;
+    }
+
+    /* Floating Legend (Slide 3) */
+    .floating-legend {
+      position: absolute;
+      top: 86px;
+      left: 14px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 10px;
+      padding: 8px 12px;
+      z-index: 1000;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      color: #0f172a;
+      font-size: 0.68rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 130px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .legend-bar-blue {
+      width: 18px;
+      height: 4px;
+      background: #2563eb;
+      border-radius: 2px;
+    }
+
+    .legend-box-red {
+      width: 18px;
+      height: 10px;
+      background: rgba(239, 68, 68, 0.45);
+      border: 1px solid #ef4444;
+      border-radius: 2px;
+    }
+
+    /* Floating Map Controls */
+    .fab-btn {
+      position: absolute;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      z-index: 1000;
+      border: none;
+      font-size: 18px;
+      transition: transform 0.2s ease;
+    }
+
+    .fab-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .fab-btn:active {
+      transform: scale(0.95);
+    }
+
+    .fab-recenter {
+      top: 86px;
+    }
+
+    .fab-sat-toggle {
+      top: 136px;
+    }
+
+    /* Navigation Mode Top Banner (Slide 4) */
+    .nav-active-top-bar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 440px;
+      margin: 0 auto;
+      background: #091024;
+      border: 1px solid #1e3a8a;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: none;
+      align-items: center;
+      gap: 14px;
+      z-index: 1100;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .nav-arrow-bubble {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .nav-maneuver-text {
+      flex: 1;
+    }
+
+    .nav-maneuver-text strong {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .nav-maneuver-text span {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    /* Bottom Sheet: Slide 3 (Plan de Emergencia) */
+    .bottom-sheet {
+      background: #091024;
+      border-top: 1px solid #1e294b;
+      padding: 12px 18px 20px 18px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+    }
+
+    .sheet-pill-bar {
+      width: 36px;
+      height: 4px;
+      background: #334155;
+      border-radius: 2px;
+      margin: 0 auto 4px auto;
+    }
+
+    .route-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .route-main-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .route-main-sub {
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    .route-badge-time {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #111e3b;
+      border: 1px solid #1e3a8a;
+      padding: 5px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .step-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #0f1938;
+      border: 1px solid #1e294b;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .step-icon-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: #1e294b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #38bdf8;
+      flex-shrink: 0;
+    }
+
+    .step-info {
+      flex: 1;
+    }
+
+    .step-info strong {
+      display: block;
+      font-size: 0.78rem;
+      color: #ffffff;
+    }
+
+    .step-info span {
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+
+    .step-dist-txt {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .sheet-actions-flex {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-audio-pill {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #111e3b;
+      border: 1px solid #1e3a8a;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .btn-start-nav-big {
+      flex: 1;
+      height: 44px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: none;
+      border-radius: 12px;
+      color: #000000;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+      transition: all 0.2s ease;
+    }
+
+    .btn-start-nav-big:hover {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      transform: translateY(-1px);
+    }
+
+    /* Bottom Sheet: Slide 4 (Navegación Activa) */
+    .sheet-active-nav {
+      background: #091024;
+      border-top: 1px solid #1e294b;
+      padding: 14px 18px 24px 18px;
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .nav-hud-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.1fr;
+      text-align: center;
+      gap: 8px;
+      background: #0d1733;
+      border: 1px solid #1e2d5a;
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+
+    .hud-stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .hud-stat-lbl {
+      font-size: 0.65rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .nav-hud-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-stop-nav-red {
+      flex: 1.5;
+      height: 44px;
+      background: #ef4444;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-hud-secondary {
+      flex: 1;
+      height: 44px;
+      background: #111e3b;
+      border: 1px solid #1e3a8a;
+      border-radius: 12px;
+      color: #94a3b8;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    /* Leaflet Custom Markers */
+    .marker-pin-user {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .marker-user-tag {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      border: 1px solid #38bdf8;
+    }
+
+    .user-blue-dot {
+      width: 18px;
+      height: 18px;
+      background: #2563eb;
+      border: 3.5px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 12px #2563eb;
+      animation: pulseUser 1.8s infinite;
+    }
+
+    @keyframes pulseUser {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.8); }
+      70% { box-shadow: 0 0 0 16px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+
+    .marker-refuge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .refuge-tag {
+      background: #064e3b;
+      color: #a7f3d0;
+      border: 1px solid #10b981;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .refuge-icon-bubble {
+      width: 28px;
+      height: 28px;
+      background: #10b981;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid white;
+      font-size: 14px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .marker-blocked-icon {
+      width: 26px;
+      height: 26px;
+      background: #ef4444;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid white;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    }
+
+    .route-arrow-icon {
+      font-size: 13px;
+      color: #ffffff;
+      transform-origin: center center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Bar -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="app-logo-badge">🌊</div>
+      <div class="app-title-text">RutaVIVA</div>
+    </div>
+    <div class="emergency-indicator">
+      <div class="pulsing-dot"></div>
+      <span>Modo emergencia</span>
+    </div>
+  </header>
+
+  <!-- Map Container (Fills Full Screen) -->
+  <main class="map-container">
+    <div id="appMap"></div>
+
+    <!-- Alert Banner (Slide 3) -->
+    <div class="floating-alert-card" id="alertBanner">
+      <div class="alert-icon-big">⚠️</div>
+      <div>
+        <strong>Zona en riesgo de inundación</strong>
+        <p>Se han detectado calles bloqueadas cerca de tu ubicación.</p>
+      </div>
+    </div>
+
+    <!-- Floating Legend (Slide 3) -->
+    <div class="floating-legend" id="mapLegend">
+      <div class="legend-item">
+        <div class="legend-bar-blue"></div>
+        <span>Ruta segura</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-box-red"></div>
+        <span>Zona inundada</span>
+      </div>
+      <div class="legend-item">
+        <span style="font-size: 12px; line-height: 1;">⛔</span>
+        <span>Calle bloqueada</span>
+      </div>
+      <div class="legend-item">
+        <span style="font-size: 12px; line-height: 1;">🏠</span>
+        <span>Refugio seguro</span>
+      </div>
+    </div>
+
+    <!-- Floating Controls -->
+    <button class="fab-btn fab-recenter" title="Centrar Ruta" onclick="centrarRuta()">📍</button>
+    <button class="fab-btn fab-sat-toggle" title="Capa Satelital Landsat 9" onclick="toggleLandsat()">🛰️</button>
+
+    <!-- Navigation Maneuver Top Banner (Slide 4) -->
+    <div class="nav-active-top-bar" id="navTopBanner">
+      <div class="nav-arrow-bubble">↱</div>
+      <div class="nav-maneuver-text">
+        <strong>En 300 metros</strong>
+        <span>gira a la derecha por Av. Universidad</span>
+      </div>
+      <div style="font-size: 22px; cursor: pointer;" onclick="reproducirVoz()">🔊</div>
+    </div>
+  </main>
+
+  <!-- 1. Bottom Sheet: Plan de Emergencia (Slide 3) -->
+  <section class="bottom-sheet" id="sheetPlanView">
+    <div class="sheet-pill-bar"></div>
+
+    <div class="route-header-flex">
+      <div>
+        <div class="route-main-title">Tu ruta segura</div>
+        <div class="route-main-sub">Hacia el refugio más cercano</div>
+      </div>
+      <div class="route-badge-time">
+        <span>🚗</span>
+        <span id="labelTimeDist">12 min · 4.8 km</span>
+      </div>
+    </div>
+
+    <!-- Step List (Turn by Turn) -->
+    <div class="steps-container">
+      <div class="step-card">
+        <div class="step-icon-box">⬆️</div>
+        <div class="step-info">
+          <strong>Sigue derecho</strong>
+          <span>por Av. Universidad</span>
+        </div>
+        <div class="step-dist-txt">300 m</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-icon-box">↰</div>
+        <div class="step-info">
+          <strong>Gira a la izquierda</strong>
+          <span>en Av. Solidaridad</span>
+        </div>
+        <div class="step-dist-txt">1.2 km</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-icon-box">↱</div>
+        <div class="step-info">
+          <strong>Gira a la derecha</strong>
+          <span>en Calle del Parque</span>
+        </div>
+        <div class="step-dist-txt">2.1 km</div>
+      </div>
+
+      <div class="step-card" style="border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1);">
+        <div class="step-icon-box" style="background: #065f46; color: #a7f3d0;">🏠</div>
+        <div class="step-info">
+          <strong style="color: #6ee7b7;">Llegaste al refugio seguro</strong>
+          <span style="color: #a7f3d0;">Centro Comunitario Zacatecas</span>
+        </div>
+        <div class="step-dist-txt" style="color: #6ee7b7;">0 m</div>
+      </div>
+    </div>
+
+    <div class="sheet-actions-flex">
+      <button class="btn-audio-pill" onclick="reproducirVoz()" title="Escuchar">🔊</button>
+      <button class="btn-start-nav-big" onclick="iniciarNavegacion()">
+        <span>▶</span>
+        <span>Iniciar guía por voz</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. Bottom Sheet: Navegación Turn-by-Turn Activa (Slide 4) -->
+  <section class="sheet-active-nav" id="sheetNavView">
+    <div class="nav-hud-grid">
+      <div>
+        <div class="hud-stat-num">12 min</div>
+        <div class="hud-stat-lbl">Tiempo estimado</div>
+      </div>
+      <div>
+        <div class="hud-stat-num">4.8 km</div>
+        <div class="hud-stat-lbl">Distancia</div>
+      </div>
+      <div>
+        <div class="hud-stat-num">9:55 a. m.</div>
+        <div class="hud-stat-lbl">Llegada estimada</div>
+      </div>
+    </div>
+
+    <div class="nav-hud-buttons">
+      <button class="btn-hud-secondary" onclick="reproducirVoz()">
+        <span style="font-size: 16px;">🔊</span>
+        <span>Silenciar guía</span>
+      </button>
+      <button class="btn-stop-nav-red" onclick="detenerNavegacion()">
+        <span>⏹</span>
+        <span>Detener</span>
+      </button>
+      <button class="btn-hud-secondary" onclick="recalcularVía()">
+        <span style="font-size: 16px;">🔄</span>
+        <span>Cambiar ruta</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <script>
+    // -------------------------------------------------------------
+    // 1. GEOMETRÍA REAL DE OPENSTREETMAP (171 NODOS VIALES)
+    // -------------------------------------------------------------
+    const REAL_SAFE_ROUTE = [
+      [22.7663, -102.5645], [22.76628, -102.56427], [22.76625, -102.56393], [22.76621, -102.56367],
+      [22.76611, -102.56327], [22.76608, -102.56312], [22.76609, -102.56309], [22.76612, -102.56307],
+      [22.76616, -102.56308], [22.7662, -102.56313], [22.7665, -102.56357], [22.7666, -102.56372],
+      [22.76671, -102.56389], [22.76671, -102.56379], [22.76673, -102.56374], [22.7668, -102.5636],
+      [22.7669, -102.5636], [22.76695, -102.56363], [22.76697, -102.56368], [22.76699, -102.56376],
+      [22.76696, -102.5638], [22.76692, -102.56388], [22.7669, -102.56395], [22.7669, -102.56404],
+      [22.76695, -102.56412], [22.76702, -102.56418], [22.76707, -102.56419], [22.76712, -102.56418],
+      [22.76719, -102.56414], [22.76722, -102.56411], [22.76724, -102.56405], [22.76724, -102.56397],
+      [22.76723, -102.56388], [22.76721, -102.56382], [22.7672, -102.56361], [22.76712, -102.56341],
+      [22.76697, -102.56319], [22.76684, -102.56299], [22.76616, -102.56199], [22.76602, -102.56175],
+      [22.76581, -102.56131], [22.7656, -102.56077], [22.76543, -102.56027], [22.76524, -102.5597],
+      [22.76503, -102.5591], [22.76487, -102.55864], [22.76472, -102.55817], [22.76435, -102.55702],
+      [22.76424, -102.55667], [22.76411, -102.55629], [22.76379, -102.55536], [22.76347, -102.55443],
+      [22.76337, -102.5541], [22.76327, -102.55359], [22.76324, -102.55333], [22.76321, -102.55306],
+      [22.76319, -102.55258], [22.76318, -102.55189], [22.76319, -102.55115], [22.76319, -102.55107],
+      [22.76324, -102.55047], [22.76328, -102.55009], [22.76333, -102.54974], [22.76337, -102.54946],
+      [22.76339, -102.54928], [22.76342, -102.5491], [22.76343, -102.54886], [22.76341, -102.54865],
+      [22.76339, -102.54843], [22.76335, -102.54823], [22.7633, -102.54807], [22.76318, -102.5477],
+      [22.76303, -102.54727], [22.76289, -102.54699], [22.76279, -102.54681], [22.76256, -102.54647],
+      [22.76251, -102.54639], [22.76218, -102.54586], [22.76181, -102.5453], [22.76157, -102.54499],
+      [22.76119, -102.54456], [22.76085, -102.54412], [22.76042, -102.54351], [22.75992, -102.54262],
+      [22.75939, -102.5417], [22.75937, -102.54168], [22.75863, -102.5401], [22.75828, -102.53942],
+      [22.75799, -102.53887], [22.75782, -102.53856], [22.7576, -102.5382], [22.75723, -102.53771],
+      [22.75667, -102.53701], [22.75646, -102.53663], [22.7563, -102.53614], [22.75625, -102.53571],
+      [22.75624, -102.53497], [22.75616, -102.5345], [22.75615, -102.53395], [22.75611, -102.53354],
+      [22.75594, -102.53335], [22.75589, -102.53331], [22.75584, -102.53329], [22.75577, -102.53328],
+      [22.75571, -102.53329], [22.75568, -102.53329], [22.75564, -102.5333], [22.75558, -102.53333],
+      [22.75553, -102.53337], [22.75548, -102.53342], [22.75544, -102.5335], [22.75542, -102.53357],
+      [22.75541, -102.53365], [22.75541, -102.53374], [22.75547, -102.53388], [22.75558, -102.53398],
+      [22.75569, -102.53403], [22.75583, -102.53403], [22.75601, -102.53401], [22.7563, -102.53397],
+      [22.75638, -102.53396], [22.75656, -102.53393], [22.75703, -102.53386], [22.75705, -102.53386],
+      [22.75722, -102.53385], [22.75728, -102.53385], [22.75735, -102.53386], [22.75743, -102.53387],
+      [22.75765, -102.53395], [22.75789, -102.53405], [22.75808, -102.53409], [22.75825, -102.53417],
+      [22.75846, -102.53426], [22.75856, -102.53429], [22.75867, -102.53432], [22.75881, -102.53435],
+      [22.75893, -102.53438], [22.75897, -102.5344], [22.75898, -102.53442], [22.759, -102.53445],
+      [22.759, -102.53449], [22.75899, -102.53453], [22.75897, -102.53456], [22.75894, -102.53458],
+      [22.7589, -102.53459], [22.75882, -102.5346], [22.75854, -102.53454], [22.75838, -102.53448],
+      [22.75825, -102.53442], [22.75817, -102.53438], [22.75806, -102.53432], [22.75793, -102.53423],
+      [22.7579, -102.53415], [22.75783, -102.53412], [22.75772, -102.53411], [22.75758, -102.53408],
+      [22.75744, -102.53403], [22.75735, -102.53401], [22.75724, -102.53401], [22.75713, -102.53401],
+      [22.75696, -102.53404], [22.75668, -102.53409], [22.75666, -102.5341], [22.75661, -102.53414],
+      [22.75652, -102.53422], [22.75652, -102.53462], [22.75652, -102.53473], [22.75651, -102.53561],
+      [22.75651, -102.53577], [22.75652, -102.53589], [22.75654, -102.53599]
+    ];
+
+    // Zonas inundadas en el cauce bajo
+    const FLOOD_ZONES = [
+      {
+        coords: [
+          [22.7645, -102.5535],
+          [22.7635, -102.5510],
+          [22.7615, -102.5480],
+          [22.7600, -102.5450],
+          [22.7585, -102.5430],
+          [22.7575, -102.5445],
+          [22.7595, -102.5480],
+          [22.7620, -102.5520],
+          [22.7645, -102.5535]
+        ]
+      },
+      {
+        coords: [
+          [22.7675, -102.5580],
+          [22.7660, -102.5550],
+          [22.7640, -102.5565],
+          [22.7660, -102.5595],
+          [22.7675, -102.5580]
+        ]
+      }
+    ];
+
+    // -------------------------------------------------------------
+    // 2. INICIALIZAR MAPA A PANTALLA COMPLETA
+    // -------------------------------------------------------------
+    const appMap = L.map('appMap', {
+      center: [22.7625, -102.5480],
+      zoom: 14,
+      zoomControl: false,
+      attributionControl: false
+    });
+
+    const baseCarto = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19
+    }).addTo(appMap);
+
+    const landsatLayer = L.tileLayer(
+      'https://planetarycomputer.microsoft.com/api/data/v1/item/tiles/WebMercatorQuad/{z}/{x}/{y}@1x?collection=landsat-c2-l2&item=LC09_L2SP_029044_20260926_02_T1&assets=red&assets=green&assets=blue&color_formula=gamma RGB 2.7, saturation 1.5, sigmoidal RGB 15 0.55',
+      { opacity: 0.8, maxZoom: 17 }
+    );
+    let landsatActive = false;
+
+    function toggleLandsat() {
+      if (!landsatActive) {
+        landsatLayer.addTo(appMap);
+        landsatActive = true;
+      } else {
+        appMap.removeLayer(landsatLayer);
+        landsatActive = false;
+      }
+    }
+
+    // Dibujar Zonas Inundadas
+    FLOOD_ZONES.forEach(z => {
+      L.polygon(z.coords, {
+        color: '#ef4444',
+        weight: 1.5,
+        fillColor: '#f87171',
+        fillOpacity: 0.45
+      }).addTo(appMap);
+    });
+
+    // Puntos de Bloqueo ⛔
+    const blockedPoints = [
+      [22.7620, -102.5495],
+      [22.7633, -102.5528]
+    ];
+    blockedPoints.forEach(pt => {
+      L.marker(pt, {
+        icon: L.divIcon({
+          className: '',
+          html: '<div class="marker-blocked-icon">⛔</div>',
+          iconSize: [26, 26],
+          iconAnchor: [13, 13]
+        })
+      }).addTo(appMap).bindPopup("<b>⛔ Calle Bloqueada por Inundación</b>");
+    });
+
+    // Ruta Segura (Borde profundo + trazo azul rey)
+    const routeBorder = L.polyline(REAL_SAFE_ROUTE, {
+      color: '#1d4ed8',
+      weight: 8,
+      opacity: 0.9,
+      lineCap: 'round',
+      lineJoin: 'round'
+    }).addTo(appMap);
+
+    const safeRouteLine = L.polyline(REAL_SAFE_ROUTE, {
+      color: '#2563eb',
+      weight: 5,
+      opacity: 1,
+      lineCap: 'round',
+      lineJoin: 'round'
+    }).addTo(appMap);
+
+    // Flechas de dirección
+    const stepFreq = 25;
+    for (let i = stepFreq; i < REAL_SAFE_ROUTE.length - 10; i += stepFreq) {
+      const p1 = REAL_SAFE_ROUTE[i];
+      const p2 = REAL_SAFE_ROUTE[i + 1];
+      const angle = Math.atan2(p2[0] - p1[0], p2[1] - p1[1]) * 180 / Math.PI;
+      
+      L.marker(p1, {
+        icon: L.divIcon({
+          className: '',
+          html: `<div class="route-arrow-icon" style="transform: rotate(${90 - angle}deg);">▲</div>`,
+          iconSize: [16, 16],
+          iconAnchor: [8, 8]
+        })
+      }).addTo(appMap);
+    }
+
+    // Marcador Origen (Tu ubicación)
+    const startPoint = REAL_SAFE_ROUTE[0];
+    const userMarker = L.marker(startPoint, {
+      draggable: true,
+      icon: L.divIcon({
+        className: 'marker-pin-user',
+        html: '<div class="marker-user-tag">Tu ubicación</div><div class="user-blue-dot"></div>',
+        iconSize: [80, 40],
+        iconAnchor: [40, 36]
+      })
+    }).addTo(appMap);
+
+    userMarker.on('dragend', function(e) {
+      const pos = e.target.getLatLng();
+      recalcularDesdePunto([pos.lat, pos.lng]);
+    });
+
+    // Marcador Refugio Seguro
+    const endPoint = REAL_SAFE_ROUTE[REAL_SAFE_ROUTE.length - 1];
+    const refugeMarker = L.marker(endPoint, {
+      icon: L.divIcon({
+        className: 'marker-refuge',
+        html: '<div class="refuge-tag">Refugio seguro · 12 min</div><div class="refuge-icon-bubble">🏠</div>',
+        iconSize: [120, 48],
+        iconAnchor: [60, 42]
+      })
+    }).addTo(appMap);
+
+    function centrarRuta() {
+      appMap.fitBounds(safeRouteLine.getBounds(), { padding: [40, 40] });
+    }
+
+    centrarRuta();
+
+    // -------------------------------------------------------------
+    // 3. NAVEGACIÓN Y TURN-BY-TURN (SLIDE 3 A SLIDE 4)
+    // -------------------------------------------------------------
+    function iniciarNavegacion() {
+      document.getElementById('alertBanner').style.display = 'none';
+      document.getElementById('mapLegend').style.display = 'none';
+      document.getElementById('sheetPlanView').style.display = 'none';
+
+      document.getElementById('navTopBanner').style.display = 'flex';
+      document.getElementById('sheetNavView').style.display = 'flex';
+
+      appMap.flyTo(startPoint, 16, { duration: 1.2 });
+      reproducirVoz("En 300 metros gira a la derecha por Avenida Universidad hacia ruta segura.");
+    }
+
+    function detenerNavegacion() {
+      document.getElementById('alertBanner').style.display = 'flex';
+      document.getElementById('mapLegend').style.display = 'flex';
+      document.getElementById('sheetPlanView').style.display = 'flex';
+
+      document.getElementById('navTopBanner').style.display = 'none';
+      document.getElementById('sheetNavView').style.display = 'none';
+
+      centrarRuta();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function reproducirVoz(texto) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(
+          texto || "RutaVIVA informa: En 300 metros gira a la derecha por Avenida Universidad hacia el refugio seguro Centro Comunitario Zacatecas."
+        );
+        msg.lang = 'es-MX';
+        msg.rate = 1.0;
+        window.speechSynthesis.speak(msg);
+      }
+    }
+
+    async function recalcularDesdePunto(origen) {
+      const dest = endPoint;
+      const url = `https://router.project-osrm.org/route/v1/driving/${origen[1]},${origen[0]};${dest[1]},${dest[0]}?overview=full&geometries=geojson`;
+
+      try {
+        const resp = await fetch(url);
+        const data = await resp.json();
+        if (data.code === 'Ok' && data.routes.length > 0) {
+          const coordsGeoJSON = data.routes[0].geometry.coordinates;
+          const latlngs = coordsGeoJSON.map(c => [c[1], c[0]]);
+
+          safeRouteLine.setLatLngs(latlngs);
+          routeBorder.setLatLngs(latlngs);
+          appMap.fitBounds(safeRouteLine.getBounds(), { padding: [35, 35] });
+
+          const distKm = (data.routes[0].distance / 1000).toFixed(1);
+          const durMin = Math.round(data.routes[0].duration / 60);
+          document.getElementById('labelTimeDist').innerText = `${durMin} min · ${distKm} km`;
+        }
+      } catch (err) {
+        console.warn("Fallo OSRM dinámico, manteniendo ruta base.", err);
+      }
+    }
+
+    function recalcularVía() {
+      recalcularDesdePunto(userMarker.getLatLng());
+      reproducirVoz("Ruta recalculada exitosamente evitando áreas anegadas.");
+    }
+  </script>
+</body>
+</html>
