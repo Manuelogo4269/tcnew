@@ -13,7 +13,7 @@ class ExampleTest extends TestCase
      */
     public function test_the_application_returns_a_successful_response(): void
     {
-        $response = $this->get('http://conceptos7.localhost/');
+        $response = $this->get('http://localhost/conceptos7');
 
         $response->assertStatus(200);
     }
