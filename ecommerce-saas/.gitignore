@@ -19,6 +19,17 @@
 /storage/*.key
 /storage/pail
 /vendor
+/scratch
+/check_*.php
+/debug_*.*
+/run_single_test.php
+/test_output*.txt
+/test_result*.txt
+/test_results*.txt
+/store_cust_test.txt
+/checkout_test.txt
+/zac_test.txt
+/test2.txt
 Homestead.json
 Homestead.yaml
 Thumbs.db
