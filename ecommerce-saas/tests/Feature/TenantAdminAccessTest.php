@@ -74,6 +74,17 @@ class TenantAdminAccessTest extends TestCase
         $this->assertFalse(auth()->guard('tenant')->check());
     }
 
+    public function test_livewire_tenant_referer_pattern_is_valid(): void
+    {
+        $referer = 'https://atelier-zacatecas.onrender.com/tenant-admin/login?tenant=conceptos7';
+
+        $this->assertSame(
+            1,
+            preg_match('~https?://[^/]+/([^/?#]+)~', $referer, $matches),
+        );
+        $this->assertSame('tenant-admin', $matches[1]);
+    }
+
     public function test_tenant_admin_panel_accessible_with_session(): void
     {
         $tenant = Tenant::findOrFail('conceptos7');
