@@ -62,6 +62,18 @@ class TenantAdminAccessTest extends TestCase
         $loginResponse->assertOk();
     }
 
+    public function test_entry_route_forces_an_existing_tenant_session_to_log_in_again(): void
+    {
+        $tenant = Tenant::findOrFail('conceptos7');
+        $adminUser = $tenant->run(fn () => \App\Models\TenantUser::where('email', 'admin@conceptos7.com')->first());
+
+        $response = $this->actingAs($adminUser, 'tenant')
+            ->get('/tienda/conceptos7/admin');
+
+        $response->assertRedirect('/tenant-admin?tenant=conceptos7');
+        $this->assertFalse(auth()->guard('tenant')->check());
+    }
+
     public function test_tenant_admin_panel_accessible_with_session(): void
     {
         $tenant = Tenant::findOrFail('conceptos7');

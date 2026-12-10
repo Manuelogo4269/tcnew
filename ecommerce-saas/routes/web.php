@@ -101,6 +101,9 @@ foreach ($centralDomains as $domain) {
             }
 
             tenancy()->initialize($tenant);
+            auth()->guard('tenant')->logout();
+            session()->invalidate();
+            session()->regenerateToken();
             session(['tenant_admin_tenant_id' => $tenant->id]);
 
             return redirect("/tenant-admin?tenant={$tenant->id}");
@@ -247,6 +250,9 @@ Route::get('/tienda/{tenant}/admin', function (string $tenantId) {
     }
 
     tenancy()->initialize($tenant);
+    auth()->guard('tenant')->logout();
+    session()->invalidate();
+    session()->regenerateToken();
     session(['tenant_admin_tenant_id' => $tenant->id]);
 
     return redirect("/tenant-admin?tenant={$tenant->id}");
