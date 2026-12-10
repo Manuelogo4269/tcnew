@@ -110,7 +110,7 @@ class TenantCheckoutAndRouteOptimizerTest extends TestCase
             ]
         ];
 
-        $response = $this->postJson('http://localhost/api/conceptos7/checkout', $payload);
+        $response = $this->postJson('http://localhost/api/tienda/conceptos7/checkout', $payload);
         $response->assertStatus(200);
 
         $json = $response->json();
@@ -165,3 +165,4 @@ class TenantCheckoutAndRouteOptimizerTest extends TestCase
         $authTenant->assertSee('id="headerCartBadge" class="header-cart-badge">0</span>', false);
     }
 }
+

@@ -79,7 +79,7 @@ class TenantStripeAndPickupOnlyTest extends TestCase
             ]
         ];
 
-        $response = $this->postJson('http://localhost/api/conceptos7/checkout', $payload);
+        $response = $this->postJson('http://localhost/api/tienda/conceptos7/checkout', $payload);
         $response->assertStatus(200);
 
         $json = $response->json();
@@ -145,7 +145,7 @@ class TenantStripeAndPickupOnlyTest extends TestCase
             ]
         ];
 
-        $response = $this->postJson('http://localhost/api/conceptos7/checkout', $payload);
+        $response = $this->postJson('http://localhost/api/tienda/conceptos7/checkout', $payload);
         $response->assertStatus(200);
 
         $json = $response->json();
@@ -183,4 +183,5 @@ class TenantStripeAndPickupOnlyTest extends TestCase
         $this->assertEquals('pi_mock_intent_456', $updatedOrder->stripe_payment_intent_id);
     }
 }
+
 
