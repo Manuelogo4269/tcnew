@@ -17,11 +17,6 @@ class InitializeTenancyForTenantAdmin
         }
 
         if (!$tenantParam) {
-            \Log::info('tenant-admin-middleware-debug', [
-                'reason' => 'missing-session-tenant',
-                'route' => $request->route()?->getName(),
-                'tenantAuthenticated' => auth()->guard('tenant')->check(),
-            ]);
             return redirect('/');
         }
 
