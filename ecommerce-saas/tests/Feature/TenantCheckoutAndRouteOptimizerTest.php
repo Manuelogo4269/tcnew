@@ -111,6 +111,7 @@ class TenantCheckoutAndRouteOptimizerTest extends TestCase
         ];
 
         $response = $this->postJson('http://localhost/api/tienda/conceptos7/checkout', $payload);
+        dump($response->json());
         $response->assertStatus(200);
 
         $json = $response->json();
