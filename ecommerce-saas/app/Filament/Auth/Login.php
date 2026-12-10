@@ -19,7 +19,7 @@ class Login extends BaseLogin
         parent::mount();
 
         if (Filament::getCurrentPanel()?->getId() === 'tenant') {
-            $tenantId = session('tenant_admin_tenant_id');
+            $tenantId = session('tenant_admin_tenant_id') ?: request()->query('tenant');
 
             $tenant = null;
             if ($tenantId) {
@@ -30,6 +30,7 @@ class Login extends BaseLogin
             }
 
             if ($tenant) {
+                session(['tenant_admin_tenant_id' => $tenant->id]);
                 $adminEmail = $tenant->run(fn () => \App\Models\TenantUser::value('email')) ?? "admin@{$tenant->id}.com";
                 $this->form->fill([
                     'email' => $adminEmail,

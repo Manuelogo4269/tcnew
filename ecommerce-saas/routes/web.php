@@ -106,7 +106,7 @@ foreach ($centralDomains as $domain) {
             tenancy()->initialize($tenant);
             auth()->guard('tenant')->logout();
 
-            return redirect("/tenant-admin?tenant={$tenant->id}");
+            return redirect("/tenant-admin/login?tenant={$tenant->id}");
         })->name('central.tenant.admin');
 
         Route::post('/api/tienda/{tenant}/checkout', [\App\Http\Controllers\CheckoutController::class, 'processCheckout'])->name('central.tenant.checkout');
@@ -255,7 +255,7 @@ Route::get('/tienda/{tenant}/admin', function (string $tenantId) {
     tenancy()->initialize($tenant);
     auth()->guard('tenant')->logout();
 
-    return redirect("/tenant-admin?tenant={$tenant->id}");
+    return redirect("/tenant-admin/login?tenant={$tenant->id}");
 });
 
 Route::get('/tienda/{tenant}', [\App\Http\Controllers\StorefrontController::class, 'show']);

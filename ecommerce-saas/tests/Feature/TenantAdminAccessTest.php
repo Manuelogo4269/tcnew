@@ -31,7 +31,7 @@ class TenantAdminAccessTest extends TestCase
         }
 
         $this->get('/tenant-admin?tenant=conceptos7')->assertRedirect('/');
-        $this->get('/tenant-admin/login?tenant=conceptos7')->assertRedirect('/');
+        $this->get('/tenant-admin/login?tenant=conceptos7')->assertOk();
     }
 
     public function test_all_universal_path_tenant_admin_routes_redirect_without_auto_login(): void
@@ -43,7 +43,7 @@ class TenantAdminAccessTest extends TestCase
         foreach ($tenantIds as $tenantId) {
             $response = $this->get("/tienda/{$tenantId}/admin");
             $response->assertStatus(302);
-            $response->assertRedirect("/tenant-admin?tenant={$tenantId}");
+            $response->assertRedirect("/tenant-admin/login?tenant={$tenantId}");
             $response->assertSessionHas('tenant_admin_tenant_id', $tenantId);
             $this->assertFalse(auth()->guard('tenant')->check());
         }
@@ -53,7 +53,7 @@ class TenantAdminAccessTest extends TestCase
     {
         $entryResponse = $this->get('/tienda/conceptos7/admin');
 
-        $entryResponse->assertRedirect('/tenant-admin?tenant=conceptos7');
+        $entryResponse->assertRedirect('/tenant-admin/login?tenant=conceptos7');
         $entryResponse->assertSessionHas('tenant_admin_tenant_id', 'conceptos7');
 
         $loginResponse = $this->withSession(['tenant_admin_tenant_id' => 'conceptos7'])
@@ -70,7 +70,7 @@ class TenantAdminAccessTest extends TestCase
         $response = $this->actingAs($adminUser, 'tenant')
             ->get('/tienda/conceptos7/admin');
 
-        $response->assertRedirect('/tenant-admin?tenant=conceptos7');
+        $response->assertRedirect('/tenant-admin/login?tenant=conceptos7');
         $this->assertFalse(auth()->guard('tenant')->check());
     }
 

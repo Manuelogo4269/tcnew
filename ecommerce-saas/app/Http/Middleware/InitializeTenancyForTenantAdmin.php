@@ -12,6 +12,10 @@ class InitializeTenancyForTenantAdmin
     {
         $tenantParam = session('tenant_admin_tenant_id');
 
+        if (!$tenantParam && $request->routeIs('filament.tenant.auth.login')) {
+            $tenantParam = $request->query('tenant');
+        }
+
         if (!$tenantParam) {
             return redirect('/');
         }
