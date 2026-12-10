@@ -45,7 +45,7 @@ class TenantCheckoutAndRouteOptimizerTest extends TestCase
 
     public function test_tenant_storefront_displays_cart_drawer_and_checkout_modal(): void
     {
-        $response = $this->get('http://localhost/tienda/conceptos7');
+        $response = $this->get('http://localhost/conceptos7');
         $response->assertStatus(200);
 
         $response->assertSee('btnCartHeader');
@@ -110,7 +110,7 @@ class TenantCheckoutAndRouteOptimizerTest extends TestCase
             ]
         ];
 
-        $response = $this->postJson('http://localhost/api/tienda/conceptos7/checkout', $payload);
+        $response = $this->postJson('http://localhost/api/conceptos7/checkout', $payload);
         $response->assertStatus(200);
 
         $json = $response->json();
@@ -139,7 +139,7 @@ class TenantCheckoutAndRouteOptimizerTest extends TestCase
         $guestCentral->assertSee('id="centralCartBadge">🔒</span>', false);
 
         // 2. Guest visitor on tenant storefront sees locked badge
-        $guestTenant = $this->get('http://localhost/tienda/conceptos7');
+        $guestTenant = $this->get('http://localhost/conceptos7');
         $guestTenant->assertStatus(200);
         $guestTenant->assertSee('const IS_USER_LOGGED_IN = false;', false);
         $guestTenant->assertSee('id="headerCartBadge" class="header-cart-badge">🔒</span>', false);
@@ -159,7 +159,7 @@ class TenantCheckoutAndRouteOptimizerTest extends TestCase
         $authCentral->assertSee('const IS_USER_LOGGED_IN = true;', false);
         $authCentral->assertSee('id="centralCartBadge">0</span>', false);
 
-        $authTenant = $this->actingAs($user, 'web')->get('http://localhost/tienda/conceptos7');
+        $authTenant = $this->actingAs($user, 'web')->get('http://localhost/conceptos7');
         $authTenant->assertStatus(200);
         $authTenant->assertSee('const IS_USER_LOGGED_IN = true;', false);
         $authTenant->assertSee('id="headerCartBadge" class="header-cart-badge">0</span>', false);

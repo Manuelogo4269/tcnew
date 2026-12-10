@@ -30,7 +30,7 @@ class TenantStripeAndPickupOnlyTest extends TestCase
 
     public function test_storefront_displays_pickup_only_and_stripe(): void
     {
-        $response = $this->get('http://localhost/tienda/conceptos7');
+        $response = $this->get('http://localhost/conceptos7');
         $response->assertStatus(200);
 
         // Assert pickup only
@@ -79,7 +79,7 @@ class TenantStripeAndPickupOnlyTest extends TestCase
             ]
         ];
 
-        $response = $this->postJson('http://localhost/api/tienda/conceptos7/checkout', $payload);
+        $response = $this->postJson('http://localhost/api/conceptos7/checkout', $payload);
         $response->assertStatus(200);
 
         $json = $response->json();
@@ -145,7 +145,7 @@ class TenantStripeAndPickupOnlyTest extends TestCase
             ]
         ];
 
-        $response = $this->postJson('http://localhost/api/tienda/conceptos7/checkout', $payload);
+        $response = $this->postJson('http://localhost/api/conceptos7/checkout', $payload);
         $response->assertStatus(200);
 
         $json = $response->json();
@@ -170,7 +170,7 @@ class TenantStripeAndPickupOnlyTest extends TestCase
             ], 200),
         ]);
 
-        $returnResponse = $this->get("http://localhost/tienda/conceptos7?payment_result=stripe_success&session_id=cs_test_mock_session_123&folio={$orderInDb->folio}");
+        $returnResponse = $this->get("http://localhost/conceptos7?payment_result=stripe_success&session_id=cs_test_mock_session_123&folio={$orderInDb->folio}");
         $returnResponse->assertStatus(200);
 
         // Check that the order is updated to paid in DB
@@ -183,3 +183,4 @@ class TenantStripeAndPickupOnlyTest extends TestCase
         $this->assertEquals('pi_mock_intent_456', $updatedOrder->stripe_payment_intent_id);
     }
 }
+

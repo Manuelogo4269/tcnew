@@ -38,7 +38,7 @@ class StoreCustomizationTest extends TestCase
         });
 
         // 2. Verify Storefront (HTML) dynamically displays these colors and fonts
-        $response = $this->get('http://conceptos7.localhost/');
+        $response = $this->get('http://localhost/conceptos7/');
         $response->assertStatus(200);
         $response->assertSee('D & R CONCEPTOS Vanguardia');
         $response->assertSee('Diseño Exclusivo y Boutique');
@@ -68,7 +68,7 @@ class StoreCustomizationTest extends TestCase
         $adminUser = $tenant->run(fn () => \App\Models\TenantUser::where('email', 'admin@conceptos7.com')->first());
         $adminResponse = $this->withSession(['tenant_admin_tenant_id' => 'conceptos7'])
             ->actingAs($adminUser, 'tenant')
-            ->get('http://conceptos7.localhost/tenant-admin');
+            ->get('http://localhost/conceptos7/tenant-admin');
         $adminResponse->assertStatus(200);
         $adminResponse->assertSee('--tenant-brand-primary: #2563eb;', false);
 
@@ -91,7 +91,7 @@ class StoreCustomizationTest extends TestCase
             );
         });
 
-        $response = $this->get('http://conceptos7.localhost/');
+        $response = $this->get('http://localhost/conceptos7/');
         $response->assertStatus(200);
 
         // 1. Verify Business Redirect Buttons & Links (Official website is omitted for customers)
@@ -144,10 +144,11 @@ class StoreCustomizationTest extends TestCase
         $adminUser = $tenant->run(fn () => \App\Models\TenantUser::where('email', 'admin@conceptos7.com')->first());
         $adminResponse = $this->withSession(['tenant_admin_tenant_id' => 'conceptos7'])
             ->actingAs($adminUser, 'tenant')
-            ->get('http://conceptos7.localhost/tenant-admin/store-settings/1/edit');
+            ->get('http://localhost/conceptos7/tenant-admin/store-settings/1/edit');
         $adminResponse->assertStatus(200);
         $adminResponse->assertSee('Página Web Oficial e Independiente de tu Empresa');
         $adminResponse->assertSee('/conceptos7', false);
     }
 }
+
 
