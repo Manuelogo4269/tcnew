@@ -1,0 +1,14 @@
+Main entered: 31/10/2026 09:07:48 p. m.
+Calling app.Run()...
+OnStartup entered
+Config loaded
+AudioMeter created
+SpotifyTracker created
+LyricsService created
+RimGlowWindow shown
+FloatingPlayer shown
+ConstellationLyricsWindow shown
+ControlCenter shown
+TrayIcon setup
+OnStartup finished successfully!
+app.Run() returned cleanly.

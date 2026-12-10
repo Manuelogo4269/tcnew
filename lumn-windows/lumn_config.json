@@ -1,0 +1,10 @@
+{
+  "Brightness": 0.99,
+  "Thickness": 50.7173913043478,
+  "BeatSensitivity": 0.85,
+  "Mode": 0,
+  "IsRimEnabled": true,
+  "IsFloatingPlayerEnabled": true,
+  "IsConstellationsEnabled": true,
+  "ColorSource": "Spotify"
+}
