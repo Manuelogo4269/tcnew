@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CentralAuthController;
 use App\Http\Controllers\CentralPortalController;
+use App\Support\TenantLookup;
 use Illuminate\Support\Facades\Route;
 
 $centralDomains = (array) config('tenancy.central_domains', [
@@ -12,27 +13,6 @@ $centralDomains = (array) config('tenancy.central_domains', [
     '127.0.0.1.nip.io',
     'atelier-zacatecas.onrender.com',
 ]);
-
-if (!function_exists('findTenantBySlugOrDomain')) {
-    function findTenantBySlugOrDomain(string $tenantId): ?\App\Models\Tenant
-    {
-        $tenant = \App\Models\Tenant::where('id', $tenantId)
-            ->orWhereRaw('LOWER(id) = ?', [strtolower($tenantId)])
-            ->orWhereHas('domains', fn ($q) => $q->where('domain', $tenantId)->orWhere('domain', strtolower($tenantId)))
-            ->first();
-
-        if (!$tenant) {
-            $cleanId = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $tenantId));
-            if ($cleanId !== '') {
-                $tenant = \App\Models\Tenant::all()->first(function ($t) use ($cleanId) {
-                    return strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $t->id)) === $cleanId;
-                });
-            }
-        }
-
-        return $tenant;
-    }
-}
 
 foreach ($centralDomains as $domain) {
     $routeNamePrefix = $domain === 'atelier-zacatecas.onrender.com'
@@ -99,7 +79,7 @@ foreach ($centralDomains as $domain) {
 
         // Universal Path-Based Store Management Route (No DNS setup required)
         Route::get('/tienda/{tenant}/admin', function (string $tenantId) {
-            $tenant = findTenantBySlugOrDomain($tenantId);
+            $tenant = TenantLookup::find($tenantId);
             if (!$tenant) {
                 abort(404, 'Tienda no encontrada.');
             }
@@ -127,7 +107,7 @@ foreach ($centralDomains as $domain) {
         Route::post('/api/tienda/{tenant}/push/send-test', [\App\Http\Controllers\AppointmentController::class, 'sendTestPush'])->name('tenant.push.test');
 
         Route::post('/api/tienda/{tenant}/layout', function (string $tenantId, \Illuminate\Http\Request $request) {
-            $tenant = findTenantBySlugOrDomain($tenantId);
+            $tenant = TenantLookup::find($tenantId);
             if (!$tenant) {
                 return response()->json(['success' => false, 'message' => 'Tienda no encontrada.'], 404);
             }
