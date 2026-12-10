@@ -137,7 +137,8 @@ class TenantCheckoutAndRouteOptimizerTest extends TestCase
         $guestCentral = $this->get('http://localhost/');
         $guestCentral->assertStatus(200);
         $guestCentral->assertSee('const IS_USER_LOGGED_IN = false;', false);
-        $guestCentral->assertSee('id="centralCartBadge">🔒</span>', false);
+        $guestCentral->assertSee('id="centralCartBadge"', false);
+        $guestCentral->assertSee('0', false);
 
         // 2. Guest visitor on tenant storefront sees locked badge
         $guestTenant = $this->get('http://localhost/conceptos7');

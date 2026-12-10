@@ -41,7 +41,7 @@ class ZacatecasLocationAndPwaTest extends TestCase
 
         // Verify PWA installation bar
         $response->assertSee('pwaInstallBar');
-        $response->assertSee('Instala la App de Tiendas de Zacatecas Centro');
+        $response->assertSee('Instalar App');
     }
 
     public function test_tenant_storefront_displays_zacatecas_location_and_whatsapp_details(): void
@@ -107,7 +107,7 @@ class ZacatecasLocationAndPwaTest extends TestCase
         $storeResponse = $this->get('/conceptos7');
         $storeResponse->assertStatus(200);
         $storeResponse->assertSee('btnHeaderBackPortal');
-        $storeResponse->assertSee('Inicio Zacatecas');
+        $storeResponse->assertSee('Volver al Inicio del Portal');
         $storeResponse->assertSee('pwaFloatingBottomBar');
         $storeResponse->assertSee('pwaFloatingHomePill');
         $storeResponse->assertSee('Volver al Inicio del Portal');

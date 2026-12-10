@@ -97,8 +97,8 @@ class StoreCustomizationTest extends TestCase
         // 1. Verify Business Redirect Buttons & Links (Official website is omitted for customers)
         $response->assertDontSee('Sitio Web ↗');
         $response->assertDontSee('https://www.conceptos7.com.mx', false);
-        $response->assertSee('Red de Tiendas');
-        $response->assertSee('Tienda Actual');
+        $response->assertSee('Inicio de la Tienda');
+        $response->assertSee('Navegación de la Tienda');
         $response->assertSee('/conceptos7', false);
 
         // 2. Verify Category Carousel & Interactive Filter Pills
