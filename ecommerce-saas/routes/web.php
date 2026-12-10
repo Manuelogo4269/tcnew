@@ -100,11 +100,11 @@ foreach ($centralDomains as $domain) {
                 abort(404, 'Tienda no encontrada.');
             }
 
-            tenancy()->initialize($tenant);
-            auth()->guard('tenant')->logout();
             session()->invalidate();
             session()->regenerateToken();
             session(['tenant_admin_tenant_id' => $tenant->id]);
+            tenancy()->initialize($tenant);
+            auth()->guard('tenant')->logout();
 
             return redirect("/tenant-admin?tenant={$tenant->id}");
         })->name('central.tenant.admin');
@@ -249,11 +249,11 @@ Route::get('/tienda/{tenant}/admin', function (string $tenantId) {
         abort(404, 'Tienda no encontrada.');
     }
 
-    tenancy()->initialize($tenant);
-    auth()->guard('tenant')->logout();
     session()->invalidate();
     session()->regenerateToken();
     session(['tenant_admin_tenant_id' => $tenant->id]);
+    tenancy()->initialize($tenant);
+    auth()->guard('tenant')->logout();
 
     return redirect("/tenant-admin?tenant={$tenant->id}");
 });

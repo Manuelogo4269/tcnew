@@ -51,7 +51,7 @@ class TenantAdminAccessTest extends TestCase
 
     public function test_entry_route_allows_the_selected_tenant_login_page(): void
     {
-        $entryResponse = $this->get('/conceptos7/admin');
+        $entryResponse = $this->get('/tienda/conceptos7/admin');
 
         $entryResponse->assertRedirect('/tenant-admin?tenant=conceptos7');
         $entryResponse->assertSessionHas('tenant_admin_tenant_id', 'conceptos7');
@@ -68,7 +68,7 @@ class TenantAdminAccessTest extends TestCase
         $adminUser = $tenant->run(fn () => \App\Models\TenantUser::where('email', 'admin@conceptos7.com')->first());
 
         $response = $this->actingAs($adminUser, 'tenant')
-            ->get('/conceptos7/admin');
+            ->get('/tienda/conceptos7/admin');
 
         $response->assertRedirect('/tenant-admin?tenant=conceptos7');
         $this->assertFalse(auth()->guard('tenant')->check());
